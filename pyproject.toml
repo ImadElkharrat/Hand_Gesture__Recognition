@@ -1,0 +1,33 @@
+[project]
+name = "hand-gesture-recognition"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "ImadElkharrat", email = "imad.elkharrat@gmail.com" }
+]
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "mediapipe==0.10.21",
+    "numpy>=1.26,<2",
+    "opencv-python>=4.11,<5",
+    "pyttsx3>=2.99",
+    "scikit-learn>=1.9.1",
+    "torch>=2.11,<2.12",
+]
+
+[project.scripts]
+hand-gesture-recognition = "hand_gesture_recognition:main"
+
+[build-system]
+requires = ["uv_build>=0.13.0,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu128" }
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true

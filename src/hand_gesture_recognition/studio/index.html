@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f5ef">
+  <meta name="description" content="An interactive hand-gesture recognition studio with live landmarks and sign-to-speech.">
+  <title>Signform — Hand Recognition Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23b73821'/%3E%3Cpath d='M12 23v-5a1.5 1.5 0 0 1 3 0v2-7a1.5 1.5 0 0 1 3 0v6-9a1.5 1.5 0 0 1 3 0v9-6a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v6a7.5 7.5 0 0 1-15 0z' fill='none' stroke='%23fff8ee' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/studio.css">
+  <script src="/studio.js" defer></script>
+</head>
+<body>
+  <svg class="symbol-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-logo" viewBox="0 0 24 24"><path d="M5 13v-2a1.5 1.5 0 0 1 3 0v2-7a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-2a1.5 1.5 0 0 1 3 0v5a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4 14.5a1.4 1.4 0 0 1 2.2-1.6L8 15"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+    <symbol id="icon-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></symbol>
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5m-5-5h10a5 5 0 0 1 5 5v2"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.2c-.8.5-1.3 1.1-1.3 2.3m0 3h.01"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="6" y="10" width="12" height="10" rx="2"/><path d="M9 10V7a3 3 0 0 1 6 0v3m-3 4v2"/></symbol>
+    <symbol id="icon-target" viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4m-8 0H4v-4"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header class="masthead">
+    <div class="top-inner">
+      <a class="brand" href="/" aria-label="Signform Studio home">
+        <span class="brand-mark"><svg><use href="#icon-logo"/></svg></span>
+        <span>signform<span class="brand-period">.</span></span>
+      </a>
+      <div class="mode-switch" role="group" aria-label="Recognition mode">
+        <button type="button" data-mode="signs" aria-pressed="true">Sign to speech</button>
+        <button type="button" data-mode="gestures" aria-pressed="false">Gesture lab</button>
+      </div>
+      <button class="guide-button" id="guide-button" type="button"><svg><use href="#icon-help"/></svg> Quick guide</button>
+    </div>
+  </header>
+
+  <main class="shell" id="workspace">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span></span> Hand gesture recognition</p>
+        <h1 id="page-title"><span id="title-start">Give gestures</span> <em id="title-end">a voice.</em></h1>
+        <p class="intro-copy" id="intro-copy">Translate individual ASL signs into words, then hear your phrase spoken aloud.</p>
+      </div>
+      <div class="local-note"><svg><use href="#icon-lock"/></svg><span>Camera frames<br><strong>processed locally</strong></span></div>
+    </section>
+
+    <div class="workspace">
+      <section class="camera-panel" aria-labelledby="camera-heading">
+        <div class="viewfinder" id="viewfinder" data-state="idle">
+          <div class="poster" aria-hidden="true"></div>
+          <video id="camera" autoplay muted playsinline hidden aria-label="Live webcam preview"></video>
+          <video id="sample-video" playsinline muted preload="none" hidden aria-label="Recording of an isolated ASL sign"></video>
+          <canvas id="landmarks" hidden aria-hidden="true"></canvas>
+          <div class="viewfinder-top">
+            <h2 id="camera-heading"><svg><use href="#icon-camera"/></svg> Camera feed</h2>
+            <span class="camera-state"><i></i><span id="camera-state">Standby</span></span>
+          </div>
+          <div class="focus-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div class="viewfinder-bottom">
+            <span id="viewfinder-hint">Start your camera or play a sample</span>
+            <span class="tracking-state"><svg><use href="#icon-target"/></svg><span id="tracking-count">0 / 21</span></span>
+          </div>
+        </div>
+        <div class="camera-controls">
+          <button class="primary-button" id="camera-button" type="button"><svg><use href="#icon-camera"/></svg><span>Start camera</span></button>
+          <button class="sample-button" id="sample-button" type="button"><svg><use href="#icon-play"/></svg><span>Play sample</span></button>
+          <label class="landmark-control"><input id="show-points" type="checkbox" checked><span class="switch"></span> Landmarks</label>
+        </div>
+        <p class="camera-error" id="camera-error" role="status" hidden></p>
+      </section>
+
+      <section class="readout" aria-labelledby="output-heading">
+        <div class="readout-heading"><h2 id="output-heading">Recognition</h2><span class="readout-mode" id="readout-mode">ASL · 6 signs</span></div>
+        <div class="prediction">
+          <div class="micro prediction-heading"><span class="signal-icon" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Model prediction</div>
+          <p id="prediction-label">Waiting for input</p>
+          <div class="score-line"><label class="micro" for="score-bar">Model score</label><span id="score-value">—</span></div>
+          <meter id="score-bar" min="0" max="1" value="0"></meter>
+        </div>
+        <div class="phrase" id="phrase-panel">
+          <div class="phrase-header">
+            <h3>Your phrase</h3>
+            <div class="phrase-tools">
+              <button type="button" id="undo-button" aria-label="Remove last word" title="Remove last word" disabled><svg><use href="#icon-undo"/></svg></button>
+              <button type="button" id="clear-button" aria-label="Clear phrase" title="Clear phrase" disabled><svg><use href="#icon-trash"/></svg></button>
+            </div>
+          </div>
+          <div class="phrase-text" id="phrase-text" aria-live="polite"><span>Recognized words will appear here.</span></div>
+          <p class="hold-hint" id="hold-hint">Hold a clear sign briefly to add it.</p>
+          <button class="speak-button" id="speak-button" type="button" disabled><svg><use href="#icon-volume"/></svg> Speak phrase</button>
+          <p id="speech-status" class="speech-status" role="status"></p>
+        </div>
+        <div class="gesture-note" id="gesture-panel" hidden>
+          <h3>Hand tracking</h3>
+          <p id="gesture-tracking">Waiting for a hand in view.</p>
+          <p>Hold one of the supported gestures to see the live prediction.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="library" aria-labelledby="library-title">
+      <div class="library-heading"><h2 id="library-title">Supported signs</h2><p id="library-description">Try one sign at a time.</p></div>
+      <ul class="word-list" id="word-list">
+        <li><span>✋</span> Hello</li>
+        <li><span>✦</span> Thank You</li>
+        <li><span>♥</span> I Love You</li>
+        <li><span>✓</span> Yes</li>
+        <li><span>−</span> No</li>
+        <li><span>+</span> Help</li>
+      </ul>
+    </section>
+    <footer class="footer"><span>Signform Studio</span><span>MediaPipe landmarks <b>·</b> PyTorch classification</span></footer>
+  </main>
+
+  <dialog id="guide">
+    <div class="dialog-header"><h2>Quick guide</h2><form method="dialog"><button type="submit" aria-label="Close guide"><svg><use href="#icon-close"/></svg></button></form></div>
+    <ol>
+      <li><strong>Start the camera.</strong> Grant camera access and position one hand in good light. You can also play a prerecorded sample.</li>
+      <li><strong>Try one sign.</strong> In Sign to speech, hold a supported sign until it appears in your phrase. Lower your hand before repeating a word.</li>
+      <li><strong>Listen to the phrase.</strong> Use Speak phrase to read your words aloud. Use the undo or clear controls to edit them.</li>
+    </ol>
+    <p>The ASL model recognizes six isolated signs. Gesture lab uses a separate model with five hand poses.</p>
+  </dialog>
+</body>
+</html>
